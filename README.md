@@ -180,6 +180,47 @@ An interface will appear showing results as they load, letting you track the age
   <img src="assets/cli/cli_transaction.png" width="100%" style="display: inline-block; margin: 0 2%;">
 </p>
 
+## Private Workflow
+
+This private repo includes a local screener and paper-trading workflow on top of upstream `TradingAgents`.
+
+Use the screener without LLM analysis for the daily candidate list:
+
+```bash
+python daily_screener_and_trade.py --skip-analysis --top-candidates 8
+```
+
+Use TradingAgents only on a short list when you are close to making a decision:
+
+```bash
+python daily_screener_and_trade.py --top-candidates 5 --analysis-limit 2
+```
+
+Evaluate saved picks without running TradingAgents:
+
+```bash
+python evaluate_daily_screener.py
+```
+
+Optional Zapier export:
+
+```bash
+python daily_screener_and_trade.py --skip-analysis --top-candidates 8 --export-zapier
+```
+
+Zapier payload keys:
+
+- `signal_id = {analysis_date}:{symbol}`
+- `signal_run_id = {analysis_date}:{run_timestamp}:{symbol}`
+- `paper_trade_key = {symbol}`
+
+Recommended sheet policy:
+
+- `Signals`: append every signal row
+- `Paper Trades`: allow at most one `OPEN` trade per `paper_trade_key`
+
+Additional details live in `LOCAL_WORKFLOW.md`.
+
 ## TradingAgents Package
 
 ### Implementation Details
