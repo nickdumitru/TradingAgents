@@ -217,3 +217,10 @@ __marimo__/
 
 # Cache
 **/data_cache/
+__pycache__/
+.firecrawl/
+eval_results/
+reports/
+reports/daily_screener/
+reports/daily_screener_evaluation/
+results/
