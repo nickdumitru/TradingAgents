@@ -123,8 +123,7 @@ def build_default_config() -> dict[str, Any]:
     config["llm_provider"] = "anthropic"
     config["deep_think_llm"] = "claude-opus-4-6"
     config["quick_think_llm"] = "claude-sonnet-4-6"
-    config["anthropic_max_tokens"] = 16000
-    config["anthropic_thinking"] = {"type": "enabled", "budget_tokens": 10000}
+    config["anthropic_effort"] = "high"
     config["data_vendors"] = {
         "core_stock_apis": "alpha_vantage",
         "technical_indicators": "alpha_vantage",

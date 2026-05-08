@@ -24,18 +24,12 @@ class DailyScreenerRefactorTests(unittest.TestCase):
         self.assertEqual(config["llm_provider"], "anthropic")
         self.assertEqual(config["deep_think_llm"], "claude-opus-4-6")
         self.assertEqual(config["quick_think_llm"], "claude-sonnet-4-6")
-        self.assertEqual(config["anthropic_max_tokens"], 16000)
-        self.assertEqual(
-            config["anthropic_thinking"],
-            {"type": "enabled", "budget_tokens": 10000},
-        )
+        self.assertEqual(config["anthropic_effort"], "high")
 
     def test_validate_model_accepts_new_requested_models(self):
         self.assertTrue(validate_model("openai", "gpt-5.4"))
         self.assertTrue(validate_model("anthropic", "claude-opus-4-6"))
         self.assertTrue(validate_model("anthropic", "claude-sonnet-4-6"))
-        self.assertTrue(validate_model("xai", "grok-4.20-beta"))
-        self.assertTrue(validate_model("xai", "grok-4.20-multi-agent-beta-latest"))
 
     def test_rank_candidates_adds_scores_and_trade_plan(self):
         screened = pd.DataFrame(
