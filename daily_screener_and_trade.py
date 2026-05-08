@@ -121,7 +121,7 @@ def build_default_config() -> dict[str, Any]:
 
     config = copy.deepcopy(DEFAULT_CONFIG)
     config["llm_provider"] = "anthropic"
-    config["deep_think_llm"] = "claude-opus-4-6"
+    config["deep_think_llm"] = "claude-opus-4-7"
     config["quick_think_llm"] = "claude-sonnet-4-6"
     config["anthropic_effort"] = "high"
     config["data_vendors"] = {

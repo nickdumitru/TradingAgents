@@ -22,13 +22,14 @@ class DailyScreenerRefactorTests(unittest.TestCase):
         config = screener.build_default_config()
 
         self.assertEqual(config["llm_provider"], "anthropic")
-        self.assertEqual(config["deep_think_llm"], "claude-opus-4-6")
+        self.assertEqual(config["deep_think_llm"], "claude-opus-4-7")
         self.assertEqual(config["quick_think_llm"], "claude-sonnet-4-6")
         self.assertEqual(config["anthropic_effort"], "high")
 
     def test_validate_model_accepts_new_requested_models(self):
         self.assertTrue(validate_model("openai", "gpt-5.5"))
         self.assertTrue(validate_model("openai", "gpt-5.4"))
+        self.assertTrue(validate_model("anthropic", "claude-opus-4-7"))
         self.assertTrue(validate_model("anthropic", "claude-opus-4-6"))
         self.assertTrue(validate_model("anthropic", "claude-sonnet-4-6"))
         self.assertTrue(validate_model("xai", "grok-4.3"))
