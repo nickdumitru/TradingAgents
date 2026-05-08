@@ -13,14 +13,14 @@ MODEL_OPTIONS: ProviderModeOptions = {
         "quick": [
             ("GPT-5.4 Mini - Fast, strong coding and tool use", "gpt-5.4-mini"),
             ("GPT-5.4 Nano - Cheapest, high-volume tasks", "gpt-5.4-nano"),
-            ("GPT-5.4 - Latest frontier, 1M context", "gpt-5.4"),
+            ("GPT-5.5 - Latest frontier, 1.05M context, low/med/high/xhigh effort", "gpt-5.5"),
             ("GPT-4.1 - Smartest non-reasoning model", "gpt-4.1"),
         ],
         "deep": [
-            ("GPT-5.4 - Latest frontier, 1M context", "gpt-5.4"),
-            ("GPT-5.2 - Strong reasoning, cost-effective", "gpt-5.2"),
-            ("GPT-5.4 Mini - Fast, strong coding and tool use", "gpt-5.4-mini"),
-            ("GPT-5.4 Pro - Most capable, expensive ($30/$180 per 1M tokens)", "gpt-5.4-pro"),
+            ("GPT-5.5 - Latest frontier, 1.05M context, low/med/high/xhigh effort", "gpt-5.5"),
+            ("GPT-5.5 Pro - Highest-intelligence API option", "gpt-5.5-pro"),
+            ("GPT-5.4 - Prior frontier, 1M context", "gpt-5.4"),
+            ("GPT-5.4 Pro - Prior premium tier ($30/$180 per 1M tokens)", "gpt-5.4-pro"),
         ],
     },
     "anthropic": {
@@ -52,15 +52,12 @@ MODEL_OPTIONS: ProviderModeOptions = {
     },
     "xai": {
         "quick": [
-            ("Grok 4.1 Fast (Non-Reasoning) - Speed optimized, 2M ctx", "grok-4-1-fast-non-reasoning"),
-            ("Grok 4 Fast (Non-Reasoning) - Speed optimized", "grok-4-fast-non-reasoning"),
-            ("Grok 4.1 Fast (Reasoning) - High-performance, 2M ctx", "grok-4-1-fast-reasoning"),
+            ("Grok 4.3 - Flagship reasoning, 1M ctx, low/med/high effort", "grok-4.3"),
+            ("Grok 4.20 (Non-Reasoning) - Speed optimized, recommended for low latency", "grok-4.20-non-reasoning"),
         ],
         "deep": [
-            ("Grok 4 - Flagship model", "grok-4-0709"),
-            ("Grok 4.1 Fast (Reasoning) - High-performance, 2M ctx", "grok-4-1-fast-reasoning"),
-            ("Grok 4 Fast (Reasoning) - High-performance", "grok-4-fast-reasoning"),
-            ("Grok 4.1 Fast (Non-Reasoning) - Speed optimized, 2M ctx", "grok-4-1-fast-non-reasoning"),
+            ("Grok 4.3 - Flagship reasoning, 1M ctx, low/med/high effort", "grok-4.3"),
+            ("Grok 4.20 (Reasoning) - Prior flagship reasoning model", "grok-4.20-reasoning"),
         ],
     },
     "deepseek": {

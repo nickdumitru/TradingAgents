@@ -27,9 +27,11 @@ class DailyScreenerRefactorTests(unittest.TestCase):
         self.assertEqual(config["anthropic_effort"], "high")
 
     def test_validate_model_accepts_new_requested_models(self):
+        self.assertTrue(validate_model("openai", "gpt-5.5"))
         self.assertTrue(validate_model("openai", "gpt-5.4"))
         self.assertTrue(validate_model("anthropic", "claude-opus-4-6"))
         self.assertTrue(validate_model("anthropic", "claude-sonnet-4-6"))
+        self.assertTrue(validate_model("xai", "grok-4.3"))
 
     def test_rank_candidates_adds_scores_and_trade_plan(self):
         screened = pd.DataFrame(
