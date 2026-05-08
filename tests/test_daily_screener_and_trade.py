@@ -1,9 +1,11 @@
 import unittest
 from pathlib import Path
+import json
 
 import pandas as pd
 
 import daily_screener_and_trade as screener
+from tradingagents.llm_clients.validators import validate_model
 
 
 class DailyScreenerRefactorTests(unittest.TestCase):
@@ -15,6 +17,25 @@ class DailyScreenerRefactorTests(unittest.TestCase):
             screener.most_recent_trading_day(pd.Timestamp("2026-03-09").date()).isoformat(),
             "2026-03-06",
         )
+
+    def test_build_default_config_uses_latest_anthropic_models_with_thinking(self):
+        config = screener.build_default_config()
+
+        self.assertEqual(config["llm_provider"], "anthropic")
+        self.assertEqual(config["deep_think_llm"], "claude-opus-4-6")
+        self.assertEqual(config["quick_think_llm"], "claude-sonnet-4-6")
+        self.assertEqual(config["anthropic_max_tokens"], 16000)
+        self.assertEqual(
+            config["anthropic_thinking"],
+            {"type": "enabled", "budget_tokens": 10000},
+        )
+
+    def test_validate_model_accepts_new_requested_models(self):
+        self.assertTrue(validate_model("openai", "gpt-5.4"))
+        self.assertTrue(validate_model("anthropic", "claude-opus-4-6"))
+        self.assertTrue(validate_model("anthropic", "claude-sonnet-4-6"))
+        self.assertTrue(validate_model("xai", "grok-4.20-beta"))
+        self.assertTrue(validate_model("xai", "grok-4.20-multi-agent-beta-latest"))
 
     def test_rank_candidates_adds_scores_and_trade_plan(self):
         screened = pd.DataFrame(
@@ -166,6 +187,41 @@ class DailyScreenerRefactorTests(unittest.TestCase):
         self.assertEqual(set(selected["symbol"]), {"SAFE", "MOON"})
         self.assertNotIn("DISTRESS", set(selected["symbol"]))
 
+    def test_select_final_candidates_respects_requested_count_and_global_order(self):
+        ranked = pd.DataFrame(
+            [
+                {
+                    "symbol": "CORE",
+                    "core_score": 90.0,
+                    "moonshot_score": 10.0,
+                    "composite_score": 70.0,
+                    "high_proximity_score": 0.5,
+                    "liquidity_score": 0.7,
+                    "size_score": 0.2,
+                    "moonshot_eligible": False,
+                    "fundamental_veto": False,
+                },
+                {
+                    "symbol": "MOON",
+                    "core_score": 20.0,
+                    "moonshot_score": 95.0,
+                    "composite_score": 80.0,
+                    "high_proximity_score": 0.9,
+                    "liquidity_score": 0.4,
+                    "size_score": 0.9,
+                    "moonshot_eligible": True,
+                    "fundamental_veto": False,
+                },
+            ]
+        )
+
+        one_pick = screener.select_final_candidates(ranked, 1)
+        two_picks = screener.select_final_candidates(ranked, 2)
+
+        self.assertEqual(len(one_pick), 1)
+        self.assertEqual(one_pick.iloc[0]["symbol"], "CORE")
+        self.assertEqual(list(two_picks["symbol"]), ["MOON", "CORE"])
+
     def test_build_zapier_payloads_includes_signal_and_paper_trade_keys(self):
         ranked = pd.DataFrame(
             [
@@ -212,6 +268,22 @@ class DailyScreenerRefactorTests(unittest.TestCase):
         self.assertEqual(payload["paper_trade_key"], "NBIS")
         self.assertEqual(payload["selection_bucket"], "core")
         self.assertTrue(payload["skipped_analysis"])
+
+    def test_sanitize_zapier_payloads_converts_nan_to_none(self):
+        payloads = [
+            {
+                "symbol": "NBIS",
+                "distance_to_52w_high_pct": float("nan"),
+                "return_126d_pct": pd.NA,
+                "spy_close": 676.33,
+            }
+        ]
+
+        sanitized = screener.sanitize_zapier_payloads(payloads)
+
+        self.assertIsNone(sanitized[0]["distance_to_52w_high_pct"])
+        self.assertIsNone(sanitized[0]["return_126d_pct"])
+        json.dumps(sanitized[0], allow_nan=False)
 
 
 if __name__ == "__main__":

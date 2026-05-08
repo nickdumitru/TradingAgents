@@ -271,8 +271,8 @@ def select_llm_provider() -> tuple[str, str | None]:
 def ask_openai_reasoning_effort() -> str:
     """Ask for OpenAI reasoning effort level."""
     choices = [
-        questionary.Choice("Medium (Default)", "medium"),
-        questionary.Choice("High (More thorough)", "high"),
+        questionary.Choice("High (Highest supported for GPT-5.4)", "high"),
+        questionary.Choice("Medium", "medium"),
         questionary.Choice("Low (Faster)", "low"),
     ]
     return questionary.select(

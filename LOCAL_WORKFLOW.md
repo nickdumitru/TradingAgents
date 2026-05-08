@@ -61,3 +61,8 @@ Recommended duplicate policy:
 - `Paper Trades` sheet: allow at most one `OPEN` trade per `paper_trade_key`
 
 That means the same symbol can appear many times in signal history, but you do not accidentally create duplicate open paper trades for it each day.
+
+Google Sheets setup and Apps Script live in:
+
+- `google_sheets/README.md`
+- `google_sheets/Code.gs`

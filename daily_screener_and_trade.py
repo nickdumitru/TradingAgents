@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import os
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -120,8 +121,10 @@ def build_default_config() -> dict[str, Any]:
 
     config = copy.deepcopy(DEFAULT_CONFIG)
     config["llm_provider"] = "anthropic"
-    config["deep_think_llm"] = "claude-opus-4-5"
-    config["quick_think_llm"] = "claude-sonnet-4-5"
+    config["deep_think_llm"] = "claude-opus-4-6"
+    config["quick_think_llm"] = "claude-sonnet-4-6"
+    config["anthropic_max_tokens"] = 16000
+    config["anthropic_thinking"] = {"type": "enabled", "budget_tokens": 10000}
     config["data_vendors"] = {
         "core_stock_apis": "alpha_vantage",
         "technical_indicators": "alpha_vantage",
@@ -529,15 +532,15 @@ def rank_candidates(
 
 
 def select_final_candidates(ranked: pd.DataFrame, top_candidates: int) -> pd.DataFrame:
-    if ranked.empty:
+    if ranked.empty or top_candidates <= 0:
         return ranked.copy()
 
     eligible = ranked[~ranked["fundamental_veto"].fillna(False)].copy()
     if eligible.empty:
         eligible = ranked.copy()
 
-    core_slots = max(1, round(top_candidates * DEFAULT_CORE_ALLOCATION))
-    moonshot_slots = max(1, top_candidates - core_slots)
+    core_slots = min(top_candidates, max(1, round(top_candidates * DEFAULT_CORE_ALLOCATION)))
+    moonshot_slots = max(0, top_candidates - core_slots)
 
     core = eligible.sort_values(
         ["core_score", "high_proximity_score", "liquidity_score"],
@@ -565,10 +568,14 @@ def select_final_candidates(ranked: pd.DataFrame, top_candidates: int) -> pd.Dat
         filler["selected_score"] = filler["composite_score"]
         selected = pd.concat([selected, filler], ignore_index=True)
 
-    return selected.sort_values(
-        ["selection_bucket", "selected_score"],
-        ascending=[True, False],
-    ).reset_index(drop=True)
+    return (
+        selected.sort_values(
+            ["selected_score", "composite_score", "high_proximity_score"],
+            ascending=[False, False, False],
+        )
+        .head(top_candidates)
+        .reset_index(drop=True)
+    )
 
 
 def build_trade_plan(row: pd.Series) -> dict[str, float | str]:
@@ -809,10 +816,35 @@ def build_zapier_payloads(
     return payloads
 
 
+def sanitize_json_value(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {key: sanitize_json_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [sanitize_json_value(item) for item in value]
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if value is None:
+        return None
+    if hasattr(value, "item") and not isinstance(value, (str, bytes, bytearray)):
+        try:
+            return sanitize_json_value(value.item())
+        except Exception:
+            pass
+    if pd.isna(value):
+        return None
+    if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
+        return None
+    return value
+
+
+def sanitize_zapier_payloads(payloads: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [sanitize_json_value(payload) for payload in payloads]
+
+
 def export_signals_to_zapier(webhook_url: str, payloads: Sequence[dict[str, Any]]) -> None:
     exported = 0
 
-    for payload in payloads:
+    for payload in sanitize_zapier_payloads(payloads):
         response = requests.post(
             webhook_url,
             json=payload,

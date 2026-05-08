@@ -255,6 +255,9 @@ def simulate_trade_plan(
     if entry_idx is None or entry_price is None:
         return empty_trade_plan_result("not_triggered")
 
+    if entry_price <= stop_loss:
+        return empty_trade_plan_result("invalidated_before_entry")
+
     for idx in range(entry_idx, horizon_end_idx + 1):
         bar = frame.iloc[idx]
         high = float(bar["high"])
@@ -337,7 +340,7 @@ def find_trade_entry(
         if open_price <= entry_zone_high:
             return idx, open_price, "open_fill"
         if low <= entry_zone_high and high >= entry_zone_low:
-            return idx, float(entry_zone_high), "limit_fill"
+            return idx, max(float(entry_zone_high), open_price), "limit_fill"
 
     return None, None, None
 

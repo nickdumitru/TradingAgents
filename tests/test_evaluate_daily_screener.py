@@ -91,6 +91,31 @@ class EvaluateDailyScreenerTests(unittest.TestCase):
 
         self.assertEqual(result["trade_status"], "not_triggered")
 
+    def test_simulate_trade_plan_invalidates_gap_below_stop(self):
+        frame = pd.DataFrame(
+            {
+                "open": [10.0, 8.0],
+                "high": [10.2, 8.5],
+                "low": [9.8, 7.5],
+                "close": [10.0, 8.2],
+            },
+            index=pd.to_datetime(["2026-01-01", "2026-01-02"]),
+        )
+
+        result = evaluator.simulate_trade_plan(
+            frame=frame,
+            signal_date="2026-01-01",
+            horizon=1,
+            entry_zone_low=10.8,
+            entry_zone_high=11.2,
+            stop_loss=10.0,
+            profit_target=13.0,
+        )
+
+        self.assertEqual(result["trade_status"], "invalidated_before_entry")
+        self.assertFalse(result["trade_triggered"])
+        self.assertIsNone(result["entry_fill_price"])
+
 
 if __name__ == "__main__":
     unittest.main()
